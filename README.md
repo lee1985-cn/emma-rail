@@ -39,7 +39,7 @@ hermes plugins install <owner>/hermes-status-rail      # or: hermes://plugin/ins
 hermes plugins enable hermes-status-rail
 ```
 
-The desktop half is opt-in: turn **Hermes Status Rail** on in **Capabilities → Plugins** (技能与工具 → 插件),
+The desktop half is opt-in: turn **Status Rail** on in **Capabilities → Plugins** (技能与工具 → 插件),
 then reload the desktop plugins (⌘K → *Reload desktop plugins*). Restart the gateway after an update
 to the backend half — its routes are mounted at startup.
 
@@ -115,6 +115,22 @@ The desktop half is verifiable offline: rewrite its three imports (`@hermes/plug
 assert copy, counts, avatar fallbacks and the task-card visibility rules without a login or a gateway.
 
 Built by [lee1985-cn](https://github.com/lee1985-cn); developed in collaboration with 艾玛, a Hermes agent.
+
+## Migrating from `emma-rail` (0.2.x)
+
+The plugin was renamed: id, repo, API paths, event name, config keys and state path are now
+`hermes-status-rail`. The old id cannot be updated in place, and the desktop toggle is stored per id:
+
+```bash
+hermes plugins install lee1985-cn/hermes-status-rail --enable
+# copy the keys under plugins.entries.emma-rail.settings to plugins.entries.hermes-status-rail.settings
+# optional: cp plugin-data/emma-rail/state.json plugin-data/hermes-status-rail/state.json
+hermes plugins disable emma-rail && hermes plugins remove emma-rail
+```
+
+Then turn **Status Rail** on in Capabilities → Plugins and reload desktop plugins. Write the settings
+**before** the plugin loads (or `disable` → `enable` afterwards): the agent half reads its settings once,
+at load time.
 
 ## License
 

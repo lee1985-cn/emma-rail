@@ -36,7 +36,7 @@ hermes plugins install lee1985-cn/hermes-status-rail --enable
 
 桌面半是**默认关闭**的，装完还要打开两个开关：
 
-1. **技能与工具 → 插件**（Capabilities → Plugins）里打开 **Hermes Status Rail**；
+1. **技能与工具 → 插件**（Capabilities → Plugins）里打开 **Status Rail**；
 2. `⌘K` → **Reload desktop plugins**（或刷新浏览器页面）。
 
 装好之后右侧会出现「Hermes / 助手」栏，标签页里可以拖到任意栏位。
@@ -114,6 +114,21 @@ hermes plugins doctor hermes-status-rail                       # 运行期加载
 不需要登录面板、也不需要网关。
 
 作者 [lee1985-cn](https://github.com/lee1985-cn)，与 Hermes agent「艾玛」协作开发。
+
+## 从 `emma-rail`（0.2.x）迁移
+
+插件改过名：id、仓库、API 路径、事件名、配置键、状态文件路径都成了 `hermes-status-rail`。旧 id 不能原地升级，
+而且桌面开关是按 id 记的，所以：
+
+```bash
+hermes plugins install lee1985-cn/hermes-status-rail --enable
+# 把 plugins.entries.emma-rail.settings 下的键复制到 plugins.entries.hermes-status-rail.settings
+# 可选：cp plugin-data/emma-rail/state.json plugin-data/hermes-status-rail/state.json
+hermes plugins disable emma-rail && hermes plugins remove emma-rail
+```
+
+然后到 **技能与工具 → 插件** 里打开 **Status Rail**，再 `⌘K → Reload desktop plugins`。
+设置要在插件加载**之前**写好（或者之后 `disable` → `enable` 一次）：agent 半只在加载时读一次配置。
 
 ## 许可
 
