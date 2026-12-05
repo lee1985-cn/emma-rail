@@ -20,6 +20,10 @@ hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1
 > 名字、语言、形象全部是插件设置项；默认零素材，形象用代码画。装完在
 > **能力 → 插件** 里打开 **Emma Rail**，再 `⌘K → Reload desktop plugins`。
 
+![Emma Rail with the built-in avatar](docs/screenshot.webp)
+
+The screenshot above is the shipped default: built-in avatar, English copy, no media files.
+
 - **Agent half** (Python): turns Hermes lifecycle hooks into one JSON snapshot.
 - **Desktop half** (`plugin.js`): renders a native pane plus a status-bar chip.
 - **Backend half** (`plugin_api.py`): serves the snapshot and the avatar media.
