@@ -21,9 +21,11 @@ hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1
 > 名字 / 语言 / 形象都是设置项，默认零素材、形象用代码画。
 
 
-![Hermes Status Rail with the built-in avatar](docs/screenshot.webp)
+![The rail cycling through thinking, working, creating and done](docs/states.webp)
 
-The screenshot above is the shipped default: built-in avatar, English copy, no media files.
+The animation above is the shipped default — the built-in avatar drawn in code, English copy, no media
+files. A still frame is in [docs/screenshot.webp](docs/screenshot.webp); the 2:1 catalog banner is
+[docs/banner.webp](docs/banner.webp).
 
 **What you get:** an avatar that shows what the agent is doing, a card listing the current plan (driven by
 the agent's `todo_list`), and the last few actions — in the right-hand rail of the desktop app and of the
@@ -36,6 +38,8 @@ avatar is drawn in code), so it carries nothing personal.
 hermes plugins install lee1985-cn/hermes-status-rail --enable
 # or click: hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1
 ```
+
+Requires **Hermes 0.23.0 or newer** (declared as `requires_hermes` in `plugin.yaml`).
 
 The pane is **off by default**: turn **Status Rail** on in **Capabilities → Plugins** (技能与工具 → 插件),
 then reload the desktop plugins (⌘K → *Reload desktop plugins*). That is the whole setup — no config file

@@ -12,9 +12,10 @@ GitHub 会洗掉 `hermes://` 链接，复制下面这行粘到浏览器地址栏
 hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1
 ```
 
-![Hermes Status Rail 默认外观](docs/screenshot.webp)
+![状态栏在 思考 / 干活 / 创作 / 完成 之间循环](docs/states.webp)
 
-上图是出厂默认：代码画的内置头像、英文文案、不带任何素材文件。
+上图是出厂默认（动图，四个状态循环）：代码画的内置头像、英文文案、不带任何素材文件。
+静态帧见 [docs/screenshot.webp](docs/screenshot.webp)，2:1 宣传横幅见 [docs/banner.webp](docs/banner.webp)。
 
 **你能得到什么**：一个会跟着 agent 状态变的形象、一张由 `todo_list` 驱动的本轮任务卡、最近几条动作记录——
 在桌面 App 和浏览器 Webapp 的右侧栏里。可见的东西都是设置项；默认零素材（形象用代码画），包里不含任何个人东西。
@@ -25,6 +26,8 @@ hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1
 # 命令行（等价于上面的链接）
 hermes plugins install lee1985-cn/hermes-status-rail --enable
 ```
+
+需要 **Hermes 0.23.0 或更新版本**（`plugin.yaml` 里的 `requires_hermes`）。
 
 装完还要打开两个开关：
 

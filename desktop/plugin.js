@@ -171,7 +171,7 @@ function Dot({ color, pulse }) {
       boxShadow: `0 0 8px ${color}`,
       display: 'inline-block',
       flex: '0 0 auto',
-      animation: pulse ? 'emmaRailPulse 1.4s ease-in-out infinite' : 'none'
+      animation: pulse ? 'railPulse 1.4s ease-in-out infinite' : 'none'
     }
   })
 }
@@ -201,7 +201,7 @@ function BuiltinAvatar({ color, name, busy }) {
           inset: '-40%',
           background: `conic-gradient(from 0deg, transparent 0deg, ${color}77 90deg, transparent 180deg)`,
           opacity: 0.55,
-          animation: busy ? 'emmaRailSpin 3.6s linear infinite' : 'none'
+          animation: busy ? 'railSpin 3.6s linear infinite' : 'none'
         }
       }),
       jsx('span', {
@@ -212,7 +212,7 @@ function BuiltinAvatar({ color, name, busy }) {
           letterSpacing: 1,
           color,
           textShadow: `0 0 22px ${color}aa`,
-          animation: busy ? 'emmaRailPulse 2s ease-in-out infinite' : 'none'
+          animation: busy ? 'railPulse 2s ease-in-out infinite' : 'none'
         },
         children: initial
       })
@@ -336,8 +336,8 @@ function EmmaRail() {
     children: [
       jsx('style', {
         children:
-          '@keyframes emmaRailPulse{0%,100%{opacity:1}50%{opacity:.35}}' +
-          '@keyframes emmaRailSpin{to{transform:rotate(360deg)}}'
+          '@keyframes railPulse{0%,100%{opacity:1}50%{opacity:.35}}' +
+          '@keyframes railSpin{to{transform:rotate(360deg)}}'
       }),
 
       // Name row
@@ -438,7 +438,8 @@ function EmmaRail() {
                     border: `1px solid ${(preview || liveState) === k ? COLORS[k] : 'var(--ui-border, rgba(127,127,127,.3))'}`,
                     background: 'transparent',
                     color: (preview || liveState) === k ? COLORS[k] : 'var(--ui-text-secondary, #aaa)'
-                  }
+                  },
+                  children: tr(lang, `state.${k}`)
                 },
                 k
               )
@@ -616,7 +617,7 @@ function EmmaChip() {
     },
     children: [
       jsx('style', {
-        children: '@keyframes emmaRailPulse{0%,100%{opacity:1}50%{opacity:.35}}'
+        children: '@keyframes railPulse{0%,100%{opacity:1}50%{opacity:.35}}'
       }),
       jsx(Dot, { color, pulse: busy }),
       jsx('span', { children: label })
