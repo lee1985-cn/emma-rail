@@ -1,0 +1,55 @@
+name: emma-rail
+label: Emma Rail
+kind: standalone
+version: 0.2.0
+description: >
+  Right-hand status rail for Hermes: an agent avatar, live state
+  (thinking / working / creating / milestone), the current task card driven by
+  todo_list, and a short action history. Agent half turns lifecycle hooks into
+  one JSON snapshot; the desktop half renders it as a native pane and can also
+  be served to the browser Webapp. Generic by default: no personal media, no
+  personal paths — name, language and avatar are plugin settings.
+author: 艾玛
+provides_hooks:
+  - pre_llm_call
+  - pre_tool_call
+  - post_llm_call
+  - on_session_end
+config_schema:
+  display_name:
+    type: str
+    default: Hermes
+    label: Display name
+    description: Shown in the rail header, the status-bar chip and the pane tab.
+  tagline:
+    type: str
+    default: Hermes
+    label: Tagline
+    description: Small text after the name. Leave empty to hide it.
+  language:
+    type: str
+    choices: [auto, zh, en]
+    default: auto
+    label: Language
+    description: Copy used in the rail and in generated task labels. auto follows the app language.
+  avatar:
+    type: str
+    choices: [builtin, media]
+    default: builtin
+    label: Avatar
+    description: builtin draws the avatar in code; media plays your own per-state videos/posters.
+  media_dir:
+    type: str
+    default: ""
+    label: Media directory
+    description: Folder holding the per-state videos/posters (absolute, or relative to the plugin). Empty = the plugin's own assets/ folder.
+  media_map:
+    type: dict
+    default: {}
+    label: Media map
+    description: 'Per-state override, e.g. {"thinking": {"video": "videos/thinking.mp4", "poster": "posters/thinking.jpg"}}'
+  state_file:
+    type: str
+    default: ""
+    label: State file
+    description: Where the snapshot is written. Empty = <hermes home>/plugin-data/emma-rail/state.json

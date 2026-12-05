@@ -1,0 +1,6 @@
+{
+  "name": "emma-rail",
+  "label": "Emma Rail",
+  "description": "Status rail backend: state snapshot + avatar assets",
+  "api": "plugin_api.py"
+}
