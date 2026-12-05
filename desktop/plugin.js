@@ -48,6 +48,7 @@ const MESSAGES = {
     'state.error': 'Error',
     'plan.title': 'Current plan',
     'plan.empty': 'No plan yet',
+    'plan.allDone': 'all done',
     'history.title': 'Recent actions',
     'history.empty': 'Nothing yet',
     'updated': when => `Updated ${when}`,
@@ -65,6 +66,7 @@ const MESSAGES = {
     'state.error': '出错了',
     'plan.title': '本轮任务',
     'plan.empty': '还没有任务计划',
+    'plan.allDone': '已完成',
     'history.title': '最近动作',
     'history.empty': '还没动手',
     'updated': when => `更新于 ${when}`,
@@ -93,6 +95,10 @@ const DONE_TTL_MS = 25 * 1000
 const MILESTONE_TTL_MS = 30 * 1000
 const PLAN_TTL_MS = 10 * 60 * 1000
 const PLAN_DONE_TTL_MS = 60 * 1000
+// This session's own plan is the session's record: it stays on the card after the
+// last item is ticked, so a finished round still reads "6/6 已完成" instead of
+// "还没有任务计划". Only a day-old plan is dropped.
+const OWN_PLAN_TTL_MS = 24 * 60 * 60 * 1000
 
 const BASE = '/api/plugins/emma-rail/assets/'
 const asset = p => BASE + p
@@ -140,12 +146,16 @@ function planVisible(plan, state, now, stateAge) {
   if (!tasks.length) return []
   const age = now - ts(plan.at)
   const allDone = tasks.every(t => t.done || t.s === 'cancelled')
-  if (allDone && age > PLAN_DONE_TTL_MS) return []
-  // "Don't keep a stale plan" reads how long nothing happened (state.updated),
-  // not how old the plan is — otherwise a plan running longer than 10 minutes
-  // blinks out on every turn end and back on the next turn.
-  if (!plan.own && stateAge > PLAN_TTL_MS) return []
-  if ((state === 'idle' || state === 'error') && stateAge > PLAN_TTL_MS) return []
+  // A plan borrowed from another session (global fallback) is the only one that
+  // ages out quickly: the user is looking at a session that never had a plan.
+  if (!plan.own) {
+    if (allDone && age > PLAN_DONE_TTL_MS) return []
+    if (stateAge > PLAN_TTL_MS) return []
+    return tasks
+  }
+  // This session's own plan: keep it after completion (the header then shows the
+  // "all done" chip) — "no plan yet" is reserved for a session that has none.
+  if (age > OWN_PLAN_TTL_MS) return []
   return tasks
 }
 
@@ -304,6 +314,7 @@ function EmmaRail() {
   const tasks = planVisible(plan, state, now, stateAge)
   const total = tasks.length
   const done = tasks.filter(x => x.done).length
+  const allDone = total > 0 && done === total
   const pct = total ? Math.round((done / total) * 100) : 0
   const history = (data && Array.isArray(data.history) ? data.history : []).slice(0, 4)
   const name = ui.name || (data && data.display_name) || DEFAULT_UI.name
@@ -455,6 +466,20 @@ function EmmaRail() {
             style: { display: 'flex', alignItems: 'center', gap: 6, flex: '0 0 auto' },
             children: [
               jsx('span', { style: { fontWeight: 600 }, children: tr(lang, 'plan.title') }),
+              allDone
+                ? jsx('span', {
+                    style: {
+                      padding: '1px 6px',
+                      borderRadius: 999,
+                      fontSize: 10,
+                      lineHeight: '14px',
+                      color: '#3ddc84',
+                      border: '1px solid #3ddc8455',
+                      background: '#3ddc8414'
+                    },
+                    children: tr(lang, 'plan.allDone')
+                  })
+                : null,
               jsx('span', {
                 style: { marginLeft: 'auto', color: 'var(--ui-text-tertiary, #888)', fontSize: 11 },
                 children: total ? `${done}/${total}` : '—'
@@ -470,7 +495,7 @@ function EmmaRail() {
               flex: '0 0 auto'
             },
             children: jsx('div', {
-              style: { width: `${pct}%`, height: '100%', background: color, transition: 'width .3s ease' }
+              style: { width: `${pct}%`, height: '100%', background: allDone ? '#3ddc84' : color, transition: 'width .3s ease' }
             })
           }),
           jsx('div', {

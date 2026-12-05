@@ -1,5 +1,7 @@
 # Emma Rail
 
+**English** · **[中文说明](README.zh-CN.md)**
+
 A right-hand status rail for [Hermes Agent](https://hermes-agent.nousresearch.com): an avatar, a live
 state (thinking / working / creating / milestone / done), the current task card driven by the agent's
 `todo_list`, and a short action history. One package serves both the desktop app and the browser
@@ -14,11 +16,10 @@ Copy link (GitHub strips `hermes://` hrefs, so paste this into your browser / ad
 hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1
 ```
 
+> **中文**：完整说明在 **[README.zh-CN.md](README.zh-CN.md)**（安装、设置、素材、任务卡显示规则、本地验证都在里面）。
+> 一句话：给 Hermes 加一条右侧状态栏——形象、实时状态、`todo_list` 驱动的本轮任务卡、最近动作历史；
+> 名字 / 语言 / 形象都是设置项，默认零素材、形象用代码画。
 
-> 中文：给 Hermes 加一条右侧状态栏——形象、实时状态（思考/干活/创作/里程碑/完成）、
-> 由 `todo_list` 驱动的本轮任务卡、最近动作历史。同一个插件包同时服务桌面 App 和浏览器 Webapp。
-> 名字、语言、形象全部是插件设置项；默认零素材，形象用代码画。装完在
-> **能力 → 插件** 里打开 **Emma Rail**，再 `⌘K → Reload desktop plugins`。
 
 ![Emma Rail with the built-in avatar](docs/screenshot.webp)
 
@@ -94,6 +95,24 @@ settings, `GET /health` reports the state file and media directory, `GET /assets
 with a traversal guard.
 
 No network calls, no telemetry, no credentials.
+
+### When the task card shows
+
+- The card prefers **this session's own plan** (`tasks_by_session[current session]`), so it follows you when you switch sessions.
+- A plan whose items are **all done stays on the card**: the header gets an "all done" chip and the count reads `6/6`, so a finished round is still readable. Only a plan older than 24 hours is dropped.
+- "No plan yet" appears only when the current session never had one.
+- A plan borrowed from another session (global fallback) is not kept around: it disappears 60 seconds after its last item is done.
+
+## Development
+
+```bash
+hermes plugins validate ~/.hermes/plugins/emma-rail   # manifest / hooks / security / desktop surface
+hermes plugins doctor emma-rail                       # runtime load and registrations
+```
+
+The desktop half is verifiable offline: rewrite its three imports (`@hermes/plugin-sdk`, `react`,
+`react/jsx-runtime`) to local stubs and walk the component tree with a text renderer — that is enough to
+assert copy, counts, avatar fallbacks and the task-card visibility rules without a login or a gateway.
 
 ## License
 

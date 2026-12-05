@@ -1,0 +1,118 @@
+# Emma Rail（艾玛侧栏）
+
+给 [Hermes Agent](https://hermes-agent.nousresearch.com) 加一条**右侧常驻状态栏**：一个形象、一个实时状态
+（思考 / 干活 / 创作 / 里程碑 / 完成）、一张由 agent 的 `todo_list` 驱动的**本轮任务卡**，以及一小段最近动作。
+同一个插件包同时服务 **桌面 App** 和**浏览器 Webapp（:9120）**。
+
+**[在 Hermes Desktop 里安装](hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1)**
+
+GitHub 会洗掉 `hermes://` 链接，复制下面这行粘到浏览器地址栏也行：
+
+```
+hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1
+```
+
+![Emma Rail 默认外观](docs/screenshot.webp)
+
+上图是出厂默认：代码画的内置头像、英文文案、不带任何素材文件。
+
+## 它由三部分组成
+
+| 部分 | 文件 | 干什么 |
+|---|---|---|
+| agent 半 | `__init__.py` + `plugin.yaml` | 订阅 Hermes 生命周期钩子，把状态写成一份 JSON 快照 |
+| 桌面半 | `desktop/plugin.js` | 渲染右侧 pane 和底部状态栏小件（无构建步骤，存盘即热重载） |
+| 后端半 | `dashboard/plugin_api.py` | 提供快照与头像素材的 HTTP 接口 |
+
+所有用户可见的东西都是**插件设置项**。默认状态下插件**不带任何素材**：形象用代码画（状态色 + 首字母），
+所以这个包可以干净地发给别人。
+
+## 安装
+
+```bash
+# 命令行（等价于上面的链接）
+hermes plugins install lee1985-cn/emma-rail --enable
+```
+
+桌面半是**默认关闭**的，装完还要打开两个开关：
+
+1. **技能与工具 → 插件**（Capabilities → Plugins）里打开 **Emma Rail**；
+2. `⌘K` → **Reload desktop plugins**（或刷新浏览器页面）。
+
+装好之后右侧会出现「艾玛 / 助手」栏，标签页里可以拖到任意栏位。
+
+> 升级后端半（`plugin_api.py`）后需要重启网关：它的路由是在网关启动时挂载的。
+> 只改前端 `desktop/plugin.js` 不用重启，重载桌面插件即可。
+
+## 设置
+
+设置在 `plugin.yaml` 的 `config_schema` 里声明，存在 `config.yaml` 的 `plugins.entries.emma-rail.settings`：
+
+| 键 | 默认值 | 含义 |
+|---|---|---|
+| `display_name` | `Hermes` | 栏目标题、状态栏小件和标签页上显示的名字 |
+| `tagline` | `Hermes` | 名字后面的小字；留空则隐藏 |
+| `language` | `auto` | `auto` / `zh` / `en`，控制栏内文案和任务标签语言；`auto` 跟随 App 语言 |
+| `avatar` | `builtin` | `builtin` 用代码画头像；`media` 播放你自己的视频/海报 |
+| `media_dir` | 空 | 放各状态视频/海报的目录（绝对路径，或相对插件目录）；留空 = 插件自带的 `assets/` |
+| `media_map` | `{}` | 单状态覆盖，例如 `{"thinking": {"video": "videos/thinking.mp4", "poster": "posters/thinking.jpg"}}` |
+| `state_file` | 空 | 快照文件路径；留空 = `<hermes home>/plugin-data/emma-rail/state.json` |
+
+```bash
+hermes config set plugins.entries.emma-rail.settings.display_name "艾玛"
+hermes config set plugins.entries.emma-rail.settings.language zh
+hermes plugins config emma-rail          # 交互式改同一批键
+```
+
+### 用自己的形象素材
+
+把 `avatar` 设成 `media`，`media_dir` 指向一个按状态分好文件的目录：
+
+```
+videos/idle.mp4      posters/idle.jpg
+videos/thinking.mp4  posters/thinking.jpg
+videos/working.mp4   posters/working.jpg
+videos/creating.mp4  posters/creating.jpg
+videos/milestone.mp4 posters/milestone.jpg
+```
+
+`media_map` 可以覆盖其中任意路径（相对 `media_dir`）。文件缺失时按 **视频 → 海报 → 内置头像** 三级回落，
+栏位永远不会因为缺文件而崩。`done` 和 `error` 复用 `idle` 的素材。
+
+## 它是怎么工作的
+
+| 钩子 | 写入的状态 |
+|---|---|
+| `pre_llm_call` | `thinking`（新的一轮会把步数归零） |
+| `pre_tool_call` | `working` / `creating`；`todo_list` 调用会更新任务卡 |
+| `post_llm_call` | 一轮用了 ≥ 8 个工具写 `milestone`，否则写 `done` |
+| `on_session_end` | `idle`（只在这 2 分钟没有别的写入时才写） |
+
+写入落盘的同时广播给已连接的桌面/webapp；前端另外每 2 秒轮询一次
+`GET /api/plugins/emma-rail/state` 作为兜底。`GET /config` 返回解析后的设置，`GET /health` 报告状态文件和素材目录，
+`GET /assets/<path>` 带越界拦截地提供素材。
+
+### 任务卡什么时候显示
+
+- 优先显示**当前会话自己**的任务卡（`tasks_by_session[当前会话]`），切会话就跟着换。
+- 这一轮**全部完成之后卡片不会消失**：标题旁会出现「已完成」标记、计数显示 `6/6`，
+  方便回头确认这一轮干了什么。只有超过 24 小时的旧计划才会收起。
+- 只有当前会话**从来没有过**任务计划时，才显示「还没有任务计划」。
+- 别人的计划（全局兜底）不会赖在你这儿：全部完成 60 秒后就收起。
+
+没有网络请求，没有遥测，不需要任何凭据。
+
+## 开发与本地验证
+
+```bash
+hermes plugins validate ~/.hermes/plugins/emma-rail   # manifest / 钩子 / 安全 / 桌面面
+hermes plugins doctor emma-rail                       # 运行期加载与注册
+```
+
+前端可以离线验证：把 `desktop/plugin.js` 的三个 import（`@hermes/plugin-sdk`、`react`、`react/jsx-runtime`）
+改写到本地 stub，用纯文本 renderer 递归展开组件树，就能断言文案、计数、头像回落与任务卡的显示规则，
+不需要登录面板、也不需要网关。
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。

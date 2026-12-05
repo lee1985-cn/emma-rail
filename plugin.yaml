@@ -1,7 +1,7 @@
 name: emma-rail
 label: Emma Rail
 kind: standalone
-version: 0.2.0
+version: 0.2.1
 description: >
   Right-hand status rail for Hermes: an agent avatar, live state
   (thinking / working / creating / milestone), the current task card driven by
