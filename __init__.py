@@ -8,12 +8,12 @@ Turns Hermes lifecycle hooks into one JSON snapshot the desktop half renders:
   post_llm_call  → milestone when this turn ran >= 8 tools, else done
   on_session_end → idle (only when nothing wrote for 2 minutes)
 
-Every write also broadcasts plugin_event("emma-rail", "state", …) so a connected
+Every write also broadcasts plugin_event("hermes-status-rail", "state", …) so a connected
 Desktop / webapp updates instantly; the frontend additionally polls /state as a
 fallback (the broadcast is a no-op when no client is attached).
 
 Everything user-visible is configurable (plugin.yaml `config_schema`, editable
-via `hermes plugins config emma-rail` or Settings → Plugins):
+via `hermes plugins config hermes-status-rail` or Settings → Plugins):
 display_name, tagline, language (auto/zh/en), avatar (builtin/media),
 media_dir, media_map, state_file. Defaults live in config.defaults.json and
 contain no personal paths or media.
@@ -29,7 +29,7 @@ import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-PLUGIN_ID = "emma-rail"
+PLUGIN_ID = "hermes-status-rail"
 TZ = timezone(timedelta(hours=8))
 MILESTONE_TOOLS = 8
 

@@ -1,7 +1,7 @@
-name: emma-rail
-label: Emma Rail
+name: hermes-status-rail
+label: Status Rail
 kind: standalone
-version: 0.2.1
+version: 0.3.0
 description: >
   Right-hand status rail for Hermes: an agent avatar, live state
   (thinking / working / creating / milestone), the current task card driven by
@@ -9,7 +9,7 @@ description: >
   one JSON snapshot; the desktop half renders it as a native pane and can also
   be served to the browser Webapp. Generic by default: no personal media, no
   personal paths — name, language and avatar are plugin settings.
-author: 艾玛
+author: lee1985-cn
 provides_hooks:
   - pre_llm_call
   - pre_tool_call
@@ -52,4 +52,4 @@ config_schema:
     type: str
     default: ""
     label: State file
-    description: Where the snapshot is written. Empty = <hermes home>/plugin-data/emma-rail/state.json
+    description: Where the snapshot is written. Empty = <hermes home>/plugin-data/hermes-status-rail/state.json

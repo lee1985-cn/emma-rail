@@ -1,18 +1,18 @@
-# Emma Rail（艾玛侧栏）
+# Hermes Status Rail（状态栏）
 
 给 [Hermes Agent](https://hermes-agent.nousresearch.com) 加一条**右侧常驻状态栏**：一个形象、一个实时状态
 （思考 / 干活 / 创作 / 里程碑 / 完成）、一张由 agent 的 `todo_list` 驱动的**本轮任务卡**，以及一小段最近动作。
 同一个插件包同时服务 **桌面 App** 和**浏览器 Webapp（:9120）**。
 
-**[在 Hermes Desktop 里安装](hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1)**
+**[在 Hermes Desktop 里安装](hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1)**
 
 GitHub 会洗掉 `hermes://` 链接，复制下面这行粘到浏览器地址栏也行：
 
 ```
-hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1
+hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1
 ```
 
-![Emma Rail 默认外观](docs/screenshot.webp)
+![Hermes Status Rail 默认外观](docs/screenshot.webp)
 
 上图是出厂默认：代码画的内置头像、英文文案、不带任何素材文件。
 
@@ -31,22 +31,22 @@ hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1
 
 ```bash
 # 命令行（等价于上面的链接）
-hermes plugins install lee1985-cn/emma-rail --enable
+hermes plugins install lee1985-cn/hermes-status-rail --enable
 ```
 
 桌面半是**默认关闭**的，装完还要打开两个开关：
 
-1. **技能与工具 → 插件**（Capabilities → Plugins）里打开 **Emma Rail**；
+1. **技能与工具 → 插件**（Capabilities → Plugins）里打开 **Hermes Status Rail**；
 2. `⌘K` → **Reload desktop plugins**（或刷新浏览器页面）。
 
-装好之后右侧会出现「艾玛 / 助手」栏，标签页里可以拖到任意栏位。
+装好之后右侧会出现「Hermes / 助手」栏，标签页里可以拖到任意栏位。
 
 > 升级后端半（`plugin_api.py`）后需要重启网关：它的路由是在网关启动时挂载的。
 > 只改前端 `desktop/plugin.js` 不用重启，重载桌面插件即可。
 
 ## 设置
 
-设置在 `plugin.yaml` 的 `config_schema` 里声明，存在 `config.yaml` 的 `plugins.entries.emma-rail.settings`：
+设置在 `plugin.yaml` 的 `config_schema` 里声明，存在 `config.yaml` 的 `plugins.entries.hermes-status-rail.settings`：
 
 | 键 | 默认值 | 含义 |
 |---|---|---|
@@ -56,12 +56,12 @@ hermes plugins install lee1985-cn/emma-rail --enable
 | `avatar` | `builtin` | `builtin` 用代码画头像；`media` 播放你自己的视频/海报 |
 | `media_dir` | 空 | 放各状态视频/海报的目录（绝对路径，或相对插件目录）；留空 = 插件自带的 `assets/` |
 | `media_map` | `{}` | 单状态覆盖，例如 `{"thinking": {"video": "videos/thinking.mp4", "poster": "posters/thinking.jpg"}}` |
-| `state_file` | 空 | 快照文件路径；留空 = `<hermes home>/plugin-data/emma-rail/state.json` |
+| `state_file` | 空 | 快照文件路径；留空 = `<hermes home>/plugin-data/hermes-status-rail/state.json` |
 
 ```bash
-hermes config set plugins.entries.emma-rail.settings.display_name "艾玛"
-hermes config set plugins.entries.emma-rail.settings.language zh
-hermes plugins config emma-rail          # 交互式改同一批键
+hermes config set plugins.entries.hermes-status-rail.settings.display_name "Ada"
+hermes config set plugins.entries.hermes-status-rail.settings.language zh
+hermes plugins config hermes-status-rail          # 交互式改同一批键
 ```
 
 ### 用自己的形象素材
@@ -89,7 +89,7 @@ videos/milestone.mp4 posters/milestone.jpg
 | `on_session_end` | `idle`（只在这 2 分钟没有别的写入时才写） |
 
 写入落盘的同时广播给已连接的桌面/webapp；前端另外每 2 秒轮询一次
-`GET /api/plugins/emma-rail/state` 作为兜底。`GET /config` 返回解析后的设置，`GET /health` 报告状态文件和素材目录，
+`GET /api/plugins/hermes-status-rail/state` 作为兜底。`GET /config` 返回解析后的设置，`GET /health` 报告状态文件和素材目录，
 `GET /assets/<path>` 带越界拦截地提供素材。
 
 ### 任务卡什么时候显示
@@ -105,13 +105,15 @@ videos/milestone.mp4 posters/milestone.jpg
 ## 开发与本地验证
 
 ```bash
-hermes plugins validate ~/.hermes/plugins/emma-rail   # manifest / 钩子 / 安全 / 桌面面
-hermes plugins doctor emma-rail                       # 运行期加载与注册
+hermes plugins validate ~/.hermes/plugins/hermes-status-rail   # manifest / 钩子 / 安全 / 桌面面
+hermes plugins doctor hermes-status-rail                       # 运行期加载与注册
 ```
 
 前端可以离线验证：把 `desktop/plugin.js` 的三个 import（`@hermes/plugin-sdk`、`react`、`react/jsx-runtime`）
 改写到本地 stub，用纯文本 renderer 递归展开组件树，就能断言文案、计数、头像回落与任务卡的显示规则，
 不需要登录面板、也不需要网关。
+
+作者 [lee1985-cn](https://github.com/lee1985-cn)，与 Hermes agent「艾玛」协作开发。
 
 ## 许可
 

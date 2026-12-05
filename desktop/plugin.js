@@ -1,7 +1,7 @@
 // Hermes status rail — desktop half (disk plugin: no build step, jsx()/jsxs() only).
 //
 // Data: ctx.rest('/state') every 2 s as a fallback, plus
-// host.onEvent('plugin.emma-rail.state') for instant pushes.
+// host.onEvent('plugin.hermes-status-rail.state') for instant pushes.
 // Task card: prefers tasks_by_session[focused session], else the global plan —
 // never reads the URL hash.
 //
@@ -16,7 +16,7 @@ import { jsx, jsxs } from 'react/jsx-runtime'
 // ctx.storage still loads the rail (generic tab title until /config answers).
 const { host, useValue, haptic, atom } = sdk
 
-const PLUGIN_ID = 'emma-rail'
+const PLUGIN_ID = 'hermes-status-rail'
 
 // One snapshot shared by the rail and the status-bar chip: polled once.
 const $rail = atom(null)
@@ -100,7 +100,7 @@ const PLAN_DONE_TTL_MS = 60 * 1000
 // "还没有任务计划". Only a day-old plan is dropped.
 const OWN_PLAN_TTL_MS = 24 * 60 * 60 * 1000
 
-const BASE = '/api/plugins/emma-rail/assets/'
+const BASE = '/api/plugins/hermes-status-rail/assets/'
 const asset = p => BASE + p
 
 const ts = v => {
@@ -629,7 +629,7 @@ const withTimeout = (promise, ms) =>
 
 export default {
   id: PLUGIN_ID,
-  name: 'Emma Rail',
+  name: 'Hermes Status Rail',
   async register(ctx) {
     // Local cache helpers: ctx.storage is absent on older shells.
     const cacheName = value => {
@@ -684,7 +684,7 @@ export default {
     }
     pull()
     ctx.setInterval(pull, 2000)
-    ctx.onEvent('plugin.emma-rail.state', ev => apply(ev && (ev.payload || ev)))
+    ctx.onEvent('plugin.hermes-status-rail.state', ev => apply(ev && (ev.payload || ev)))
 
     try {
       const cfg = await withTimeout(Promise.resolve(ctx.rest('/config')), 2000)

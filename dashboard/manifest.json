@@ -1,6 +1,6 @@
 {
-  "name": "emma-rail",
-  "label": "Emma Rail",
+  "name": "hermes-status-rail",
+  "label": "Hermes Status Rail",
   "description": "Status rail backend: state snapshot + avatar assets",
   "api": "plugin_api.py"
 }

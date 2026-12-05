@@ -1,4 +1,4 @@
-# Emma Rail
+# Hermes Status Rail
 
 **English** · **[中文说明](README.zh-CN.md)**
 
@@ -7,13 +7,13 @@ state (thinking / working / creating / milestone / done), the current task card 
 `todo_list`, and a short action history. One package serves both the desktop app and the browser
 Webapp (`:9120`).
 
-**[Install in Hermes Desktop](hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1)** —
+**[Install in Hermes Desktop](hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1)** —
 or see [Install](#install) below.
 
 Copy link (GitHub strips `hermes://` hrefs, so paste this into your browser / address bar):
 
 ```
-hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1
+hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1
 ```
 
 > **中文**：完整说明在 **[README.zh-CN.md](README.zh-CN.md)**（安装、设置、素材、任务卡显示规则、本地验证都在里面）。
@@ -21,7 +21,7 @@ hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1
 > 名字 / 语言 / 形象都是设置项，默认零素材、形象用代码画。
 
 
-![Emma Rail with the built-in avatar](docs/screenshot.webp)
+![Hermes Status Rail with the built-in avatar](docs/screenshot.webp)
 
 The screenshot above is the shipped default: built-in avatar, English copy, no media files.
 
@@ -35,18 +35,18 @@ avatar is drawn in code (state colour + initial), so the package carries nothing
 ## Install
 
 ```bash
-hermes plugins install <owner>/emma-rail      # or: hermes://plugin/install?repo=<owner>/emma-rail
-hermes plugins enable emma-rail
+hermes plugins install <owner>/hermes-status-rail      # or: hermes://plugin/install?repo=<owner>/hermes-status-rail
+hermes plugins enable hermes-status-rail
 ```
 
-The desktop half is opt-in: turn **Emma Rail** on in **Capabilities → Plugins** (技能与工具 → 插件),
+The desktop half is opt-in: turn **Hermes Status Rail** on in **Capabilities → Plugins** (技能与工具 → 插件),
 then reload the desktop plugins (⌘K → *Reload desktop plugins*). Restart the gateway after an update
 to the backend half — its routes are mounted at startup.
 
 ## Settings
 
 Declared in `plugin.yaml` (`config_schema`), stored under
-`plugins.entries.emma-rail.settings` in `config.yaml`:
+`plugins.entries.hermes-status-rail.settings` in `config.yaml`:
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -56,12 +56,12 @@ Declared in `plugin.yaml` (`config_schema`), stored under
 | `avatar` | `builtin` | `builtin` draws the avatar in code; `media` plays your own files |
 | `media_dir` | *(empty)* | Folder with per-state videos/posters (absolute, or relative to the plugin) |
 | `media_map` | `{}` | Per-state override, e.g. `{"thinking": {"video": "videos/thinking.mp4"}}` |
-| `state_file` | *(empty)* | Snapshot path; empty = `<hermes home>/plugin-data/emma-rail/state.json` |
+| `state_file` | *(empty)* | Snapshot path; empty = `<hermes home>/plugin-data/hermes-status-rail/state.json` |
 
 ```bash
-hermes config set plugins.entries.emma-rail.settings.display_name "Ada"
-hermes config set plugins.entries.emma-rail.settings.language zh
-hermes plugins config emma-rail          # interactive editor for the same keys
+hermes config set plugins.entries.hermes-status-rail.settings.display_name "Ada"
+hermes config set plugins.entries.hermes-status-rail.settings.language zh
+hermes plugins config hermes-status-rail          # interactive editor for the same keys
 ```
 
 ### Using your own avatar media
@@ -90,7 +90,7 @@ reuse the `idle` media.
 | `on_session_end` | `idle` (only when nothing wrote for 2 minutes) |
 
 Writes go to the state file and are broadcast to a connected desktop/webapp; the frontend also polls
-`GET /api/plugins/emma-rail/state` every 2 seconds as a fallback. `GET /config` exposes the resolved
+`GET /api/plugins/hermes-status-rail/state` every 2 seconds as a fallback. `GET /config` exposes the resolved
 settings, `GET /health` reports the state file and media directory, `GET /assets/<path>` serves media
 with a traversal guard.
 
@@ -106,13 +106,15 @@ No network calls, no telemetry, no credentials.
 ## Development
 
 ```bash
-hermes plugins validate ~/.hermes/plugins/emma-rail   # manifest / hooks / security / desktop surface
-hermes plugins doctor emma-rail                       # runtime load and registrations
+hermes plugins validate ~/.hermes/plugins/hermes-status-rail   # manifest / hooks / security / desktop surface
+hermes plugins doctor hermes-status-rail                       # runtime load and registrations
 ```
 
 The desktop half is verifiable offline: rewrite its three imports (`@hermes/plugin-sdk`, `react`,
 `react/jsx-runtime`) to local stubs and walk the component tree with a text renderer — that is enough to
 assert copy, counts, avatar fallbacks and the task-card visibility rules without a login or a gateway.
+
+Built by [lee1985-cn](https://github.com/lee1985-cn); developed in collaboration with 艾玛, a Hermes agent.
 
 ## License
 

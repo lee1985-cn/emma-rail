@@ -1,6 +1,6 @@
 """Hermes status rail — backend half.
 
-Mounted at /api/plugins/emma-rail/:
+Mounted at /api/plugins/hermes-status-rail/:
   GET /state               status snapshot (frontend polling fallback; also
                            carries the `ui` block when the agent half is newer)
   GET /config              resolved presentation settings (debug / debugging UI)
@@ -9,7 +9,7 @@ Mounted at /api/plugins/emma-rail/:
   GET /health              self-check: where the state file and media dir are
 
 Settings come from plugin.yaml `config_schema` via config.yaml
-(`plugins.entries.emma-rail.settings`), with defaults from config.defaults.json
+(`plugins.entries.hermes-status-rail.settings`), with defaults from config.defaults.json
 and environment overrides. No personal path is baked into the code.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 router = APIRouter()
 
-PLUGIN_ID = "emma-rail"
+PLUGIN_ID = "hermes-status-rail"
 _ROOT = Path(__file__).resolve().parents[1]
 
 _FALLBACK = {
