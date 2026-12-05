@@ -16,16 +16,8 @@ hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1
 
 上图是出厂默认：代码画的内置头像、英文文案、不带任何素材文件。
 
-## 它由三部分组成
-
-| 部分 | 文件 | 干什么 |
-|---|---|---|
-| agent 半 | `__init__.py` + `plugin.yaml` | 订阅 Hermes 生命周期钩子，把状态写成一份 JSON 快照 |
-| 桌面半 | `desktop/plugin.js` | 渲染右侧 pane 和底部状态栏小件（无构建步骤，存盘即热重载） |
-| 后端半 | `dashboard/plugin_api.py` | 提供快照与头像素材的 HTTP 接口 |
-
-所有用户可见的东西都是**插件设置项**。默认状态下插件**不带任何素材**：形象用代码画（状态色 + 首字母），
-所以这个包可以干净地发给别人。
+**你能得到什么**：一个会跟着 agent 状态变的形象、一张由 `todo_list` 驱动的本轮任务卡、最近几条动作记录——
+在桌面 App 和浏览器 Webapp 的右侧栏里。可见的东西都是设置项；默认零素材（形象用代码画），包里不含任何个人东西。
 
 ## 安装
 
@@ -34,15 +26,13 @@ hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1
 hermes plugins install lee1985-cn/hermes-status-rail --enable
 ```
 
-桌面半是**默认关闭**的，装完还要打开两个开关：
+装完还要打开两个开关：
 
 1. **技能与工具 → 插件**（Capabilities → Plugins）里打开 **Status Rail**；
 2. `⌘K` → **Reload desktop plugins**（或刷新浏览器页面）。
 
-装好之后右侧会出现「Hermes / 助手」栏，标签页里可以拖到任意栏位。
-
-> 升级后端半（`plugin_api.py`）后需要重启网关：它的路由是在网关启动时挂载的。
-> 只改前端 `desktop/plugin.js` 不用重启，重载桌面插件即可。
+装好之后右侧会出现「Hermes / 助手」栏，标签页里可以拖到任意栏位。除此之外没有别的配置要做——
+除非你想改名字、语言或换成自己的形象。
 
 ## 设置
 
@@ -80,6 +70,18 @@ videos/milestone.mp4 posters/milestone.jpg
 栏位永远不会因为缺文件而崩。`done` 和 `error` 复用 `idle` 的素材。
 
 ## 它是怎么工作的
+
+这个包里有三部分代码，分别由不同的进程加载（不折腾插件的话，你一辈子不用碰它们）：
+
+| 部分 | 文件 | 跑在哪 | 干什么 |
+|---|---|---|---|
+| agent 部分 | `__init__.py` | Hermes 网关（Python） | 监听生命周期钩子，把状态写成一份 JSON 快照 |
+| 界面部分 | `desktop/plugin.js` | 桌面 App / 浏览器（JavaScript） | 画那条栏：形象、状态、任务卡、最近动作 |
+| 接口部分 | `dashboard/plugin_api.py` | 网关的 Web 服务 | 把 `/state`、`/config` 和头像素材提供给界面 |
+
+三者在「一份 JSON 文件 + 一个小 HTTP 接口」处对接——界面读不了磁盘也看不到钩子，agent 又不会画画，
+所以快照就是那座桥。改动生效方式：`plugin_api.py` 要重启网关（路由在启动时挂载）；`desktop/plugin.js`
+存盘热重载；`__init__.py` 要 `plugins disable` → `enable` 一次。
 
 | 钩子 | 写入的状态 |
 |---|---|
@@ -128,7 +130,7 @@ hermes plugins disable emma-rail && hermes plugins remove emma-rail
 ```
 
 然后到 **技能与工具 → 插件** 里打开 **Status Rail**，再 `⌘K → Reload desktop plugins`。
-设置要在插件加载**之前**写好（或者之后 `disable` → `enable` 一次）：agent 半只在加载时读一次配置。
+设置要在插件加载**之前**写好（或者之后 `disable` → `enable` 一次）：agent 部分只在加载时读一次配置。
 
 ## 许可
 

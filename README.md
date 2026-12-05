@@ -25,23 +25,21 @@ hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1
 
 The screenshot above is the shipped default: built-in avatar, English copy, no media files.
 
-- **Agent half** (Python): turns Hermes lifecycle hooks into one JSON snapshot.
-- **Desktop half** (`plugin.js`): renders a native pane plus a status-bar chip.
-- **Backend half** (`plugin_api.py`): serves the snapshot and the avatar media.
-
-Everything user-visible is a plugin setting. With the defaults it ships **no media at all**: the
-avatar is drawn in code (state colour + initial), so the package carries nothing personal.
+**What you get:** an avatar that shows what the agent is doing, a card listing the current plan (driven by
+the agent's `todo_list`), and the last few actions — in the right-hand rail of the desktop app and of the
+browser Webapp. Everything visible is a setting; with the defaults the package ships no media at all (the
+avatar is drawn in code), so it carries nothing personal.
 
 ## Install
 
 ```bash
-hermes plugins install <owner>/hermes-status-rail      # or: hermes://plugin/install?repo=<owner>/hermes-status-rail
-hermes plugins enable hermes-status-rail
+hermes plugins install lee1985-cn/hermes-status-rail --enable
+# or click: hermes://plugin/install?repo=lee1985-cn/hermes-status-rail&enable=1
 ```
 
-The desktop half is opt-in: turn **Status Rail** on in **Capabilities → Plugins** (技能与工具 → 插件),
-then reload the desktop plugins (⌘K → *Reload desktop plugins*). Restart the gateway after an update
-to the backend half — its routes are mounted at startup.
+The pane is **off by default**: turn **Status Rail** on in **Capabilities → Plugins** (技能与工具 → 插件),
+then reload the desktop plugins (⌘K → *Reload desktop plugins*). That is the whole setup — no config file
+to edit unless you want to change the name, language or avatar.
 
 ## Settings
 
@@ -82,6 +80,20 @@ reuse the `idle` media.
 
 ## How it works
 
+The package has three parts, each loaded by a different process — you never touch them unless you are
+hacking on the plugin:
+
+| Part | File | Runs in | Does |
+|---|---|---|---|
+| Agent side | `__init__.py` | the Hermes gateway (Python) | listens to lifecycle hooks and writes one JSON snapshot |
+| UI side | `desktop/plugin.js` | the app / browser (JavaScript) | draws the rail: avatar, state, task card, history |
+| API side | `dashboard/plugin_api.py` | the gateway's web server | serves `/state`, `/config` and the avatar media to the UI |
+
+They meet at a JSON file plus a small HTTP API — the UI cannot read the disk or see hooks, and the agent
+cannot draw, so the snapshot is the bridge. After changing `plugin_api.py` restart the gateway (its routes
+are mounted at startup); `desktop/plugin.js` hot-reloads, and `__init__.py` needs `plugins disable` →
+`enable`.
+
 | Hook | State written |
 |---|---|
 | `pre_llm_call` | `thinking` (a new turn resets the step counter) |
@@ -110,7 +122,7 @@ hermes plugins validate ~/.hermes/plugins/hermes-status-rail   # manifest / hook
 hermes plugins doctor hermes-status-rail                       # runtime load and registrations
 ```
 
-The desktop half is verifiable offline: rewrite its three imports (`@hermes/plugin-sdk`, `react`,
+The UI part is verifiable offline: rewrite its three imports (`@hermes/plugin-sdk`, `react`,
 `react/jsx-runtime`) to local stubs and walk the component tree with a text renderer — that is enough to
 assert copy, counts, avatar fallbacks and the task-card visibility rules without a login or a gateway.
 
@@ -129,7 +141,7 @@ hermes plugins disable emma-rail && hermes plugins remove emma-rail
 ```
 
 Then turn **Status Rail** on in Capabilities → Plugins and reload desktop plugins. Write the settings
-**before** the plugin loads (or `disable` → `enable` afterwards): the agent half reads its settings once,
+**before** the plugin loads (or `disable` → `enable` afterwards): the agent part reads its settings once,
 at load time.
 
 ## License
