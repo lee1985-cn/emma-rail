@@ -8,6 +8,13 @@ Webapp (`:9120`).
 **[Install in Hermes Desktop](hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1)** —
 or see [Install](#install) below.
 
+Copy link (GitHub strips `hermes://` hrefs, so paste this into your browser / address bar):
+
+```
+hermes://plugin/install?repo=lee1985-cn/emma-rail&enable=1
+```
+
+
 > 中文：给 Hermes 加一条右侧状态栏——形象、实时状态（思考/干活/创作/里程碑/完成）、
 > 由 `todo_list` 驱动的本轮任务卡、最近动作历史。同一个插件包同时服务桌面 App 和浏览器 Webapp。
 > 名字、语言、形象全部是插件设置项；默认零素材，形象用代码画。装完在
